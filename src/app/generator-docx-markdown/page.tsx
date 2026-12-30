@@ -13,7 +13,7 @@ import { Textarea } from "@/components/ui/textarea"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs"
-import { Form, FormField, FormItem, FormLabel, FormControl, FormMessage, FormDescription } from "@/components/ui/form"
+import { Form, FormField, FormItem, FormLabel, FormControl, FormMessage } from "@/components/ui/form"
 import { generateId } from "@/lib/fileUtils"
 
 const schema = z.object({
@@ -21,18 +21,13 @@ const schema = z.object({
   description: z.string().min(1, "Opis jest wymagany."),
   sidebar_label: z.string().min(1, "Etykieta w menu jest wymagana."),
   sidebar_position: z.string(),
-  keywords: z.string(),
   opracowanie: z.string(),
 })
 
 type MetaValues = z.infer<typeof schema>
 
 const defaultMeta: MetaValues = {
-  title: "", description: "", sidebar_label: "", sidebar_position: "999", keywords: "", opracowanie: "",
-}
-
-function splitKeywords(text: string) {
-  return text.split(/\r?\n/).map(k => k.trim()).filter(Boolean)
+  title: "", description: "", sidebar_label: "", sidebar_position: "999", opracowanie: "",
 }
 
 function unescapeMarkdown(input: string): string {
@@ -57,7 +52,6 @@ function applyCleanup(input: string, cleanupEmpty: boolean, normalizeHeadings: b
 
 function buildFrontmatter(meta: MetaValues, filenameBase: string) {
   const id = generateId(meta.title || filenameBase)
-  const kw = splitKeywords(meta.keywords)
   return [
     "---",
     `id: ${id}`,
@@ -65,8 +59,6 @@ function buildFrontmatter(meta: MetaValues, filenameBase: string) {
     `description: ${meta.description}`,
     `sidebar_label: ${meta.sidebar_label}`,
     `sidebar_position: ${meta.sidebar_position || "999"}`,
-    "keywords:",
-    ...(kw.length ? kw.map(k => `  - ${k}`) : ["  - dostępność cyfrowa"]),
     `opracowanie: ${meta.opracowanie || ""}`,
     "---",
     "",
@@ -213,16 +205,6 @@ export default function GeneratorDocxMarkdown() {
                   <FormItem>
                     <FormLabel>Pozycja w menu (sidebar_position)</FormLabel>
                     <FormControl><Input type="number" min="1" {...field} /></FormControl>
-                  </FormItem>
-                )} />
-
-                <FormField control={form.control} name="keywords" render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Słowa kluczowe (keywords)</FormLabel>
-                    <FormControl>
-                      <Textarea rows={3} placeholder={"Wpisz po jednym słowie / frazie w każdej linii.\nNp:\nWCAG\ndostępność cyfrowa"} {...field} />
-                    </FormControl>
-                    <FormDescription>Zostaną zapisane jako tablica YAML.</FormDescription>
                   </FormItem>
                 )} />
 
